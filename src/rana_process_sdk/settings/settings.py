@@ -34,6 +34,11 @@ class ProcessSettings(BaseModel):
     )
 
 
+class JobUsageSettings(BaseModel):
+    # Set to false where job usage must not be reported to Rana, for example in component tests
+    enabled: bool = True
+
+
 class Settings(BaseSettings):
     environment: str
     sentry_url: AnyUrl | None = None
@@ -41,6 +46,7 @@ class Settings(BaseSettings):
     lizard: LizardSettings
     threedi: ThreediSettings
     process: ProcessSettings = Field(default_factory=ProcessSettings)
+    job_usage: JobUsageSettings = Field(default_factory=JobUsageSettings)
 
     @classmethod
     def settings_customise_sources(

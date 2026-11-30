@@ -47,6 +47,7 @@ from rana_process_sdk.infrastructure import (
     SentryBlock,
     ThreediApiKeyGateway,
 )
+from rana_process_sdk.settings.settings import JobUsageSettings, Settings
 
 MODULE = "rana_process_sdk.application.prefect_rana_context"
 HEARTBEAT_MODULE = "rana_process_sdk.application.job_usage_heartbeat"
@@ -87,6 +88,14 @@ class RasterOutput(RanaProcessParameters):
 class MultipleFileOutput(RanaProcessParameters):
     x: File
     y: File
+
+
+@fixture(autouse=True)
+def get_settings() -> Iterator[Mock]:
+    result = Mock(Settings)
+    result.job_usage = JobUsageSettings(enabled=True)
+    with patch(f"{MODULE}.get_settings", return_value=result) as m:
+        yield m
 
 
 @fixture(autouse=True)
@@ -872,6 +881,23 @@ def test_context_manager_heartbeat_reports_running_until_exit(
     count = report.call_count
     sleep(0.05)
     assert report.call_count == count
+
+
+def test_context_manager_job_usage_disabled_does_not_report(
+    rana_context: PrefectRanaContext,
+    job_usage_gateway: Mock,
+    prefect_rana_runtime: Mock,
+    threedi_api_key_gateway: Mock,
+    get_settings: Mock,
+    job_working_dir: Path,
+):
+    get_settings.return_value.job_usage = JobUsageSettings(enabled=False)
+
+    with rana_context:
+        pass
+
+    job_usage_gateway.assert_not_called()
+    prefect_rana_runtime.set_progress.assert_called_once_with(100, "Completed", True)
 
 
 def test_context_manager_heartbeat_start_failure_does_not_fail_the_run(
