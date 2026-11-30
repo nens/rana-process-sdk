@@ -47,6 +47,7 @@ class PrefectRanaContext(RanaContext[T], Generic[T]):
     @cached_property
     def _job_usage_heartbeat(self) -> JobUsageHeartbeat | None:
         if not get_settings().job_usage.enabled:
+            self.logger.info("Job usage reporting is disabled by settings")
             return None
         return JobUsageHeartbeat(self.logger)
 

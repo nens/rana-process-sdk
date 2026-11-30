@@ -896,7 +896,7 @@ def test_context_manager_job_usage_disabled_does_not_report(
     with rana_context:
         pass
 
-    job_usage_gateway.return_value.report.assert_not_called()
+    job_usage_gateway.assert_not_called()
     prefect_rana_runtime.set_progress.assert_called_once_with(100, "Completed", True)
 
 
