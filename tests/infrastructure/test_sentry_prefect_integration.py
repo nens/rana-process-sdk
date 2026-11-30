@@ -42,6 +42,7 @@ def test_sentry_block_init(sentry_block: SentryBlock):
 
         assert client.dsn == sentry_block.dsn
         assert client.options["environment"] == sentry_block.environment
+        assert "logging" in client.integrations
     finally:
         get_global_scope().set_client(None)
         get_global_scope().clear()
