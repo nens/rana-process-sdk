@@ -1,7 +1,7 @@
 # Changelog of rana-process-sdk
 
 
-## 0.25 (unreleased)
+## 0.25 (2026-11-30)
 
 
 - Add `job_usage.enabled` setting (default `true`) to allow turning off job usage reporting.
