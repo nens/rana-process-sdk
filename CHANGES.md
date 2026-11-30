@@ -4,7 +4,7 @@
 ## 0.24 (unreleased)
 
 
-- Nothing changed yet.
+- Support sentry-sdk 3.x in the Sentry integration. Logging integration is configured explicitly to keep the 2.x behaviour.
 
 
 ## 0.23 (2026-11-25)
