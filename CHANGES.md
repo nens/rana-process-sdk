@@ -4,7 +4,7 @@
 ## 0.25 (unreleased)
 
 
-- Nothing changed yet.
+- Add `job_usage.enabled` setting (default `true`) to allow turning off job usage reporting.
 
 
 ## 0.24 (2026-11-30)

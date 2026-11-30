@@ -28,6 +28,7 @@ from ..infrastructure import (
     SentryBlock,
     ThreediApiKeyGateway,
 )
+from ..settings import get_settings
 from .job_usage_heartbeat import JobUsageHeartbeat
 from .rana_context import RanaContext, transfer_extension
 from .schematisation import upload_schematisation
@@ -44,7 +45,9 @@ class PrefectRanaContext(RanaContext[T], Generic[T]):
         return PrefectRanaRuntime()
 
     @cached_property
-    def _job_usage_heartbeat(self) -> JobUsageHeartbeat:
+    def _job_usage_heartbeat(self) -> JobUsageHeartbeat | None:
+        if not get_settings().job_usage.enabled:
+            return None
         return JobUsageHeartbeat(self.logger)
 
     @property
@@ -159,7 +162,8 @@ class PrefectRanaContext(RanaContext[T], Generic[T]):
         self._rana_runtime.create_progress()
         self.job_working_dir.mkdir(mode=0o0700, exist_ok=True)
         # Start the heartbeat last: if an earlier step fails, __exit__ never runs and the heartbeat would not stop.
-        self._job_usage_heartbeat.start()
+        if heartbeat := self._job_usage_heartbeat:
+            heartbeat.start()
 
     def __exit__(self, exc_type, exc_value, traceback) -> None:  # type: ignore
         failed = exc_type is not None
@@ -173,7 +177,8 @@ class PrefectRanaContext(RanaContext[T], Generic[T]):
             failed = True
             raise
         finally:
-            self._job_usage_heartbeat.stop(failed=failed)
+            if heartbeat := self._job_usage_heartbeat:
+                heartbeat.stop(failed=failed)
 
     def setup_logger(self) -> None:
         try:
