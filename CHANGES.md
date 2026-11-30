@@ -1,6 +1,12 @@
 # Changelog of rana-process-sdk
 
 
+## 0.26 (unreleased)
+
+
+- Nothing changed yet.
+
+
 ## 0.25 (2026-11-30)
 
 
