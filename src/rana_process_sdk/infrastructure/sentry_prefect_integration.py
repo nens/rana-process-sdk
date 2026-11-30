@@ -1,10 +1,12 @@
 import json
+import logging
 
 from prefect import Flow
 from prefect.blocks.core import Block
 from prefect.client.schemas import FlowRun
 from prefect.states import State
 from sentry_sdk import capture_message, init, new_scope, set_context, set_tag
+from sentry_sdk.integrations.logging import LoggingIntegration
 from sentry_sdk.types import Event, Hint
 
 from rana_process_sdk.domain import FormattedException, ProcessUserError
@@ -44,7 +46,15 @@ class SentryBlock(Block):
             self.dsn,
             environment=self.environment,
             default_integrations=default_integrations,
-            enable_tracing=False,
+            integrations=[
+                # sentry-sdk 3.x no longer enables LoggingIntegration by default; configure it
+                # explicitly to keep the 2.x behaviour: INFO breadcrumbs, ERROR events, no logs.
+                LoggingIntegration(
+                    level=None,
+                    breadcrumb_level=logging.INFO,
+                    event_level=logging.ERROR,
+                ),
+            ],
             auto_session_tracking=False,
             before_send=prefect_log_filter,
         )
