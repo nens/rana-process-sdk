@@ -1,7 +1,7 @@
 # Changelog of rana-process-sdk
 
 
-## 0.24 (unreleased)
+## 0.24 (2026-11-30)
 
 
 - Support sentry-sdk 3.x in the Sentry integration. Logging integration is configured explicitly to keep the 2.x behaviour.
