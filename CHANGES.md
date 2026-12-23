@@ -4,7 +4,7 @@
 ## 0.26 (unreleased)
 
 
-- Nothing changed yet.
+- Require `sentry-sdk>=3,<4`, matching the sentry-sdk 3.x integration.
 
 
 ## 0.25 (2026-11-30)
