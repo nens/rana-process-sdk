@@ -1,5 +1,6 @@
 from functools import lru_cache
 from os import environ
+from pathlib import Path
 
 from pydantic import AnyHttpUrl, AnyUrl, BaseModel, Field, SecretStr
 from pydantic_settings import (
@@ -70,12 +71,14 @@ class Settings(BaseSettings):
             A tuple containing the sources and their order for
             loading the settings values.
         """
+        # pydantic-settings warns on every load when the secrets directory is missing, so skip the source then.
+        secrets_dir = Path(settings_cls.model_config["secrets_dir"])
         return (
             init_settings,
             env_settings,
             dotenv_settings,
             YamlConfigSettingsSource(settings_cls),
-            file_secret_settings,
+            *([file_secret_settings] if secrets_dir.exists() else []),
         )
 
     model_config = SettingsConfigDict(
