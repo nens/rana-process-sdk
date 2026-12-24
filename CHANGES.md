@@ -5,6 +5,8 @@
 
 
 - Require `sentry-sdk>=3,<4`, matching the sentry-sdk 3.x integration.
+- Do not warn about a missing secrets directory when loading settings.
+  If `SETTINGS_SECRETS_DIR` (`/etc/secrets`) does not exist, no secrets are loaded.
 
 
 ## 0.25 (2026-11-30)
